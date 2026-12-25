@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>当前访客信息</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #fff;
+      color: #222;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    table {
+      width: 100%;
+      max-width: 720px;
+      border-collapse: collapse;
+    }
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 3px 8px;
+      border-bottom: 1px solid #eee;
+    }
+    th {
+      width: 88px;
+      color: #666;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    td { word-break: break-all; }
+  </style>
+</head>
+<body>
+  <table id="info">
+    <tr><th>公网IP</th><td>读取中…</td></tr>
+  </table>
+  <script>
+    const rows = [
+      "公网IP", "主机名", "城市", "地区", "国家", "经纬度", "邮编", "运营商", "IP时区", "系统时区", "区域设置"
+    ];
+
+    function text(value) {
+      if (value === undefined || value === null || value === "") return "-";
+      return String(value);
+    }
+
+    function render(data) {
+      document.getElementById("info").innerHTML = rows.map((key) =>
+        "<tr><th>" + key + "</th><td>" + text(data[key]).replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</td></tr>"
+      ).join("");
+    }
+
+    async function load() {
+      const data = {
+        系统时区: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        区域设置: Intl.DateTimeFormat().resolvedOptions().locale
+      };
+      try {
+        const res = await fetch("https://ipinfo.io/json", { cache: "no-store" });
+        const ip = await res.json();
+        data["公网IP"] = ip.ip;
+        data["主机名"] = ip.hostname;
+        data["城市"] = ip.city;
+        data["地区"] = ip.region;
+        data["国家"] = ip.country;
+        data["经纬度"] = ip.loc;
+        data["邮编"] = ip.postal;
+        data["运营商"] = ip.org;
+        data["IP时区"] = ip.timezone;
+      } catch (err) {
+        data["公网IP"] = "未能获取";
+      }
+      render(data);
+    }
+
+    load();
+  </script>
+</body>
+</html>
